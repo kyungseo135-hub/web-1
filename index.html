@@ -1,0 +1,139 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+export default function LoveStyleQuiz() {
+  const questions = [
+    {
+      q: "데이트할 때 가장 중요하게 생각하는 것은?",
+      options: [
+        "감정 교류와 대화",
+        "재미와 활동성",
+        "안정감과 루틴",
+        "돌발적인 설렘"
+      ]
+    },
+    {
+      q: "연인이 연락을 자주 못하면?",
+      options: [
+        "걱정돼서 이유를 꼭 알고 싶다",
+        "괜찮지만 하루 한 번은 연락했으면",
+        "서로 자유 존중 OK",
+        "아예 신경 안 쓰는 편"
+      ]
+    },
+    {
+      q: "이상적인 데이트 코스는?",
+      options: [
+        "카페에서 깊은 대화",
+        "테마파크/활동적인 데이트",
+        "공원 산책 같은 잔잔한 코스",
+        "즉흥 여행"
+      ]
+    },
+    {
+      q: "내가 사랑을 표현하는 방식은?",
+      options: [
+        "말로 표현하기",
+        "스킨십",
+        "실제 행동과 배려",
+        "소소한 이벤트"
+      ]
+    },
+    {
+      q: "연인과 갈등이 생기면?",
+      options: [
+        "바로 대화해서 풀고 싶다",
+        "시간을 두고 정리 후 이야기",
+        "웬만하면 맞춰준다",
+        "상황 따라 즉흥적으로 대응"
+      ]
+    }
+  ];
+
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+
+  const handleSelect = (opt) => {
+    const newAns = [...answers, opt];
+    setAnswers(newAns);
+
+    if (step < questions.length - 1) {
+      setStep(step + 1);
+    } else {
+      setStep("result");
+    }
+  };
+
+  const analyzeStyle = () => {
+    const scoreMap = {
+      감정: 0,
+      활동: 0,
+      안정: 0,
+      즉흥: 0
+    };
+
+    answers.forEach((a) => {
+      if (a.includes("대화") || a.includes("말")) scoreMap.감정++;
+      if (a.includes("활동") || a.includes("테마파크") || a.includes("스킨십")) scoreMap.활동++;
+      if (a.includes("안정") || a.includes("산책") || a.includes("배려")) scoreMap.안정++;
+      if (a.includes("즉흥") || a.includes("이벤트") || a.includes("여행")) scoreMap.즉흥++;
+    });
+
+    const maxType = Object.keys(scoreMap).reduce((a, b) =>
+      scoreMap[a] > scoreMap[b] ? a : b
+    );
+
+    const styles = {
+      감정: {
+        label: "감성 깊은 타입",
+        match: "잔잔하지만 진심 어린 소통형"
+      },
+      활동: {
+        label: "에너지 활발 타입",
+        match: "적극적이고 리드해주는 스타일"
+      },
+      안정: {
+        label: "편안 안정 타입",
+        match: "차분하고 책임감 있는 사람"
+      },
+      즉흥: {
+        label: "즉흥 설렘 타입",
+        match: "새로운 경험 좋아하는 자유로운 스타일"
+      }
+    };
+
+    return styles[maxType];
+  };
+
+  const result = step === "result" ? analyzeStyle() : null;
+
+  return (
+    <div className="w-full min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-pink-100 to-purple-100">
+      <Card className="w-full max-w-xl shadow-xl rounded-2xl p-4">
+        <CardContent>
+          {step !== "result" ? (
+            <div className="flex flex-col gap-6 animate-fadeIn">
+              <h2 className="text-2xl font-bold text-center">연애 스타일 테스트</h2>
+              <p className="text-lg font-medium">{questions[step].q}</p>
+              <div className="grid grid-cols-1 gap-3">
+                {questions[step].options.map((opt, i) => (
+                  <Button key={i} onClick={() => handleSelect(opt)} className="rounded-xl p-4 text-base">
+                    {opt}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-4 animate-fadeIn">
+              <h2 className="text-2xl font-bold">✨ 결과가 나왔습니다! ✨</h2>
+              <p className="text-xl font-semibold">당신은 <span className="text-pink-600">{result.label}</span> ❤️</p>
+              <p className="text-lg">잘 맞는 연애 타입은 👉 <strong>{result.match}</strong></p>
+              <Button className="mt-4" onClick={() => { setStep(0); setAnswers([]); }}>다시 하기</Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
